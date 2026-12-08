@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат — SparkMatch</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #eef1f5; height: 100vh; display: flex; flex-direction: column; }
+        header { background: #fff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; }
+        .logo { font-size: 22px; font-weight: bold; color: #ff4b6e; text-decoration: none; }
+        nav a { margin-left: 20px; text-decoration: none; color: #444; }
+
+        .chat-wrapper { flex: 1; max-width: 900px; width: 100%; margin: 20px auto; background: #fff; border-radius: 15px; display: flex; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        .sidebar { width: 280px; border-right: 1px solid #eee; background: #fafafa; }
+        .sidebar-header { padding: 18px; font-weight: bold; border-bottom: 1px solid #eee; }
+        .dialog-item { padding: 15px 18px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.2s; }
+        .dialog-item:hover, .dialog-item.active { background: #ffe5ea; }
+        .dialog-name { font-weight: bold; margin-bottom: 4px; }
+        .dialog-last { font-size: 13px; color: #777; }
+
+        .chat-main { flex: 1; display: flex; flex-direction: column; }
+        .chat-header { padding: 18px; border-bottom: 1px solid #eee; font-weight: bold; display: flex; justify-content: space-between; }
+        .status { color: #2ecc71; font-size: 13px; font-weight: normal; }
+        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: #f9fbfd; }
+        
+        .msg { max-width: 70%; padding: 12px 16px; border-radius: 15px; font-size: 15px; line-height: 1.4; }
+        .msg.partner { background: #fff; border: 1px solid #e1e4e8; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg.me { background: #ff4b6e; color: #fff; align-self: flex-end; border-bottom-right-radius: 2px; }
+
+        .chat-input { padding: 15px; border-top: 1px solid #eee; display: flex; gap: 10px; background: #fff; }
+        .chat-input input { flex: 1; padding: 12px 15px; border: 1px solid #ddd; border-radius: 25px; outline: none; font-size: 15px; }
+        .chat-input button { background: #ff4b6e; color: #fff; border: none; padding: 0 25px; border-radius: 25px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">❤️ SparkMatch</a>
+        <nav>
+            <a href="index.html">Главная</a>
+            <a href="profiles.html">Назад к анкетам</a>
+        </nav>
+    </header>
+
+    <div class="chat-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-header">Диалоги</div>
+            <div class="dialog-item active" onclick="selectUser('Анна')">
+                <div class="dialog-name">Анна, 23</div>
+                <div class="dialog-last">Привет! Как проходит день?</div>
+            </div>
+            <div class="dialog-item" onclick="selectUser('Максим')">
+                <div class="dialog-name">Максим, 27</div>
+                <div class="dialog-last">Отличное фото!</div>
+            </div>
+        </div>
+
+        <div class="chat-main">
+            <div class="chat-header">
+                <span id="chatPartnerName">Анна, 23</span>
+                <span class="status">● В сети</span>
+            </div>
+            
+            <div class="messages" id="messagesBox">
+                <div class="msg partner">Привет! Рада взаимной симпатии 😊</div>
+            </div>
+
+            <form class="chat-input" id="chatForm">
+                <input type="text" id="msgInput" placeholder="Напишите сообщение..." autocomplete="off" required>
+                <button type="submit">Отправить</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Подхватываем имя из URL, если перешли со страницы анкет
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('user')) {
+            document.getElementById('chatPartnerName').textContent = params.get('user');
+        }
+
+        function selectUser(name) {
+            document.getElementById('chatPartnerName').textContent = name;
+            document.getElementById('messagesBox').innerHTML = `<div class="msg partner">Привет! Это начало диалога с ${name}.</div>`;
+        }
+
+        // Перехват отправки (защита от 405)
+        document.getElementById('chatForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const box = document.getElementById('messagesBox');
+            
+            // Сообщение пользователя
+            const myMsg = document.createElement('div');
+            myMsg.className = 'msg me';
+            myMsg.textContent = text;
+            box.appendChild(myMsg);
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            // Имитация ответа партнера (в будущем здесь будет WebSocket / Socket.io)
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.className = 'msg partner';
+                reply.textContent = 'Звучит здорово! Расскажи подробнее 🙂';
+                box.appendChild(reply);
+                box.scrollTop = box.scrollHeight;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анкеты — SparkMatch</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f4f6f9; color: #333; }
+        header { background: #fff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .logo { font-size: 24px; font-weight: bold; color: #ff4b6e; text-decoration: none; }
+        nav a { margin-left: 20px; text-decoration: none; color: #444; font-weight: 500; }
+        nav a:hover { color: #ff4b6e; }
+
+        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
+        .filter-bar { background: #fff; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; display: flex; gap: 15px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .filter-bar select, .filter-bar button { padding: 10px 15px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; }
+        .filter-bar button { background: #ff4b6e; color: #fff; border: none; cursor: pointer; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        .card { background: #fff; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); }
+        .card img { width: 100%; height: 280px; object-fit: cover; background: #eee; }
+        .card-body { padding: 18px; }
+        .card-title { font-size: 20px; font-weight: bold; margin-bottom: 5px; }
+        .card-city { color: #777; font-size: 14px; margin-bottom: 10px; }
+        .card-bio { font-size: 14px; color: #555; margin-bottom: 15px; line-height: 1.4; }
+        .card-actions { display: flex; gap: 10px; }
+        .btn-like, .btn-msg { flex: 1; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; text-align: center; text-decoration: none; font-size: 14px; }
+        .btn-like { background: #ffe5ea; color: #ff4b6e; }
+        .btn-like.liked { background: #ff4b6e; color: #fff; }
+        .btn-msg { background: #4a90e2; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="index.html" class="logo">❤️ SparkMatch</a>
+        <nav>
+            <a href="index.html">Главная</a>
+            <a href="chat.html">Чат</a>
+            <a href="register.html">Регистрация</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Фильтр без тега <form>, чтобы исключить 405 ошибку -->
+        <div class="filter-bar">
+            <select id="filterGender">
+                <option value="all">Все анкеты</option>
+                <option value="female">Девушки</option>
+                <option value="male">Парни</option>
+            </select>
+            <button type="button" onclick="applyFilter()">Применить фильтр</button>
+        </div>
+
+        <!-- Сюда в будущем будут рендериться данные из PostgreSQL -->
+        <div class="grid" id="profilesGrid">
+            <div class="card" data-gender="female" data-user-id="101">
+                <img src="https://unsplash.com" alt="Анна">
+                <div class="card-body">
+                    <div class="card-title">Анна, 23</div>
+                    <div class="card-city">📍 Москва</div>
+                    <div class="card-bio">Люблю кофе по утрам, путешествия и вечерние прогулки по центру.</div>
+                    <div class="card-actions">
+                        <button type="button" class="btn-like" onclick="toggleLike(this, 101)">❤️ Лайк</button>
+                        <a href="chat.html?user=Анна" class="btn-msg">💬 Написать</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-gender="male" data-user-id="102">
+                <img src="https://unsplash.com" alt="Максим">
+                <div class="card-body">
+                    <div class="card-title">Максим, 27</div>
+                    <div class="card-city">📍 Санкт-Петербург</div>
+                    <div class="card-bio">Разработчик, катаюсь на сноуборде, ищу интересного собеседника.</div>
+                    <div class="card-actions">
+                        <button type="button" class="btn-like" onclick="toggleLike(this, 102)">❤️ Лайк</button>
+                        <a href="chat.html?user=Максим" class="btn-msg">💬 Написать</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" data-gender="female" data-user-id="103">
+                <img src="https://unsplash.com" alt="Елена">
+                <div class="card-body">
+                    <div class="card-title">Елена, 25</div>
+                    <div class="card-city">📍 Казань</div>
+                    <div class="card-bio">Фотограф, обожаю кино и настольные игры в хорошей компании.</div>
+                    <div class="card-actions">
+                        <button type="button" class="btn-like" onclick="toggleLike(this, 103)">❤️ Лайк</button>
+                        <a href="chat.html?user=Елена" class="btn-msg">💬 Написать</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Имитация лайка (в будущем заменить на fetch('/api/likes', { method: 'POST', ... }))
+        function toggleLike(btn, userId) {
+            btn.classList.toggle('liked');
+            if (btn.classList.contains('liked')) {
+                btn.textContent = '💖 Симпатия!';
+                console.log('Отправка лайка в БД для user_id:', userId);
+            } else {
+                btn.textContent = '❤️ Лайк';
+            }
+        }
+
+        // Фильтрация карточек на клиенте
+        function applyFilter() {
+            const selected = document.getElementById('filterGender').value;
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                if (selected === 'all' || card.dataset.gender === selected) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
